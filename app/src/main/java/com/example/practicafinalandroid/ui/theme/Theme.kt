@@ -1,6 +1,5 @@
 package com.example.practicafinalandroid.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -11,48 +10,57 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val ColoresOscuros = darkColorScheme(
+    primary = MentaClara,
+    onPrimary = FondoOscuro,
+    primaryContainer = MentaClara.copy(alpha = 0.14f),
+    onPrimaryContainer = MentaClara,
+    secondary = MentaClara,
+    tertiary = NaranjaClaro,
+    background = FondoOscuro,
+    onBackground = TextoClaro,
+    surface = SuperficieOscura,
+    onSurface = TextoClaro,
+    surfaceVariant = SuperficieOscura,
+    onSurfaceVariant = TextoClaro.copy(alpha = 0.75f),
+    outline = TextoClaro.copy(alpha = 0.45f)
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val ColoresClaros = lightColorScheme(
+    primary = MentaOscura,
+    onPrimary = FondoClaro,
+    primaryContainer = MentaClara.copy(alpha = 0.35f),
+    onPrimaryContainer = MentaOscura,
+    secondary = MentaOscura,
+    tertiary = NaranjaOscuro,
+    background = FondoClaro,
+    onBackground = TextoOscuro,
+    surface = SuperficieClara,
+    onSurface = TextoOscuro,
+    surfaceVariant = SuperficieClara,
+    onSurfaceVariant = TextoOscuro.copy(alpha = 0.75f),
+    outline = TextoOscuro.copy(alpha = 0.45f)
 )
 
 @Composable
-fun PracticaFinalAndroidTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+fun TemaCookingHookah(
+    temaOscuro: Boolean = isSystemInDarkTheme(),
+    coloresDinamicos: Boolean = false,
+    contenido: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val esquemaColores = when {
+        coloresDinamicos && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val contexto = LocalContext.current
+            if (temaOscuro) dynamicDarkColorScheme(contexto) else dynamicLightColorScheme(contexto)
         }
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        temaOscuro -> ColoresOscuros
+        else -> ColoresClaros
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+        colorScheme = esquemaColores,
+        typography = Tipografia,
+        content = contenido
     )
 }

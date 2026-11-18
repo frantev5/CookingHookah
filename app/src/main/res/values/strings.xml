@@ -1,3 +1,19 @@
 <resources>
-    <string name="app_name">PracticaFinalAndroid</string>
+    <string name="app_name">CookingHookah</string>
+    <string name="acceso_iniciales">CH</string>
+    <string name="acceso_lema">Tu recetario de mezclas</string>
+    <string name="acceso_bienvenida">Bienvenido de nuevo</string>
+    <string name="acceso_descripcion">Guarda tus favoritas y encuentra tu próxima mezcla.</string>
+    <string name="acceso_correo">Correo electrónico</string>
+    <string name="acceso_ejemplo_correo">tu@email.com</string>
+    <string name="acceso_contrasena">Contraseña</string>
+    <string name="acceso_mostrar_contrasena">Mostrar</string>
+    <string name="acceso_ocultar_contrasena">Ocultar</string>
+    <string name="acceso_entrar">Entrar</string>
+    <string name="acceso_sin_cuenta">¿Todavía no tienes cuenta?</string>
+    <string name="acceso_crear_cuenta">Crear cuenta</string>
+    <string name="acceso_error_correo">Introduce un correo válido.</string>
+    <string name="acceso_error_contrasena">Introduce tu contraseña.</string>
+    <string name="acceso_aviso_proximamente">El acceso y el registro estarán disponibles próximamente.</string>
+    <string name="acceso_estado">Acceso y registro próximamente</string>
 </resources>
