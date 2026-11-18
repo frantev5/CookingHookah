@@ -22,3 +22,7 @@ local.properties
 *.keystore
 keystore.properties
 secrets.properties
+
+# Documentacion local
+/docs/
+/README.md
