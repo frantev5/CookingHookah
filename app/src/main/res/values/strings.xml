@@ -14,6 +14,20 @@
     <string name="acceso_crear_cuenta">Crear cuenta</string>
     <string name="acceso_error_correo">Introduce un correo válido.</string>
     <string name="acceso_error_contrasena">Introduce tu contraseña.</string>
-    <string name="acceso_aviso_proximamente">El acceso y el registro estarán disponibles próximamente.</string>
-    <string name="acceso_estado">Acceso y registro próximamente</string>
+    <string name="acceso_entrando">Entrando…</string>
+    <string name="acceso_error_credenciales">Revisa el correo y la contraseña.</string>
+    <string name="acceso_error_red">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="acceso_error_limite">Demasiados intentos. Espera un poco y vuelve a probar.</string>
+    <string name="acceso_error_registro">No hemos podido crear la cuenta con estos datos. Puedes probar a iniciar sesión.</string>
+    <string name="acceso_error_debil">Elige una contraseña de al menos 6 caracteres.</string>
+    <string name="acceso_error_configuracion">El servicio de acceso todavía no está disponible.</string>
+    <string name="acceso_error_general">No hemos podido completar la solicitud. Inténtalo de nuevo.</string>
+    <string name="registro_descripcion">Crea una cuenta con tu correo electrónico.</string>
+    <string name="registro_repetir_contrasena">Repite la contraseña</string>
+    <string name="registro_error_confirmacion">Las contraseñas no coinciden.</string>
+    <string name="registro_con_cuenta">¿Ya tienes cuenta?</string>
+    <string name="registro_volver">Iniciar sesión</string>
+    <string name="registro_creando">Creando cuenta…</string>
+    <string name="sesion_titulo">Sesión iniciada</string>
+    <string name="sesion_cerrar">Cerrar sesión</string>
 </resources>

@@ -22,8 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,44 +50,45 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.practicafinalandroid.R
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
-import kotlinx.coroutines.launch
 
 @Composable
-fun PantallaAcceso(modifier: Modifier = Modifier) {
+fun PantallaAcceso(
+    alEnviar: (String, String) -> Unit,
+    alCambiarPantalla: () -> Unit,
+    estado: EstadoAcceso,
+    limpiarError: () -> Unit,
+    esRegistro: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     var correo by rememberSaveable { mutableStateOf("") }
     // La contraseña permanece únicamente en memoria mientras existe esta pantalla.
     var contrasena by remember { mutableStateOf("") }
     var contrasenaVisible by remember { mutableStateOf(false) }
     var formularioEnviado by remember { mutableStateOf(false) }
 
-    val estadoAvisos = remember { SnackbarHostState() }
-    val alcance = rememberCoroutineScope()
+    var repetirContrasena by remember { mutableStateOf("") }
+
     val gestorFoco = LocalFocusManager.current
-    val mensajeProximamente = stringResource(R.string.acceso_aviso_proximamente)
-    val correoIncorrecto = formularioEnviado && !Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches()
-    val contrasenaVacia = formularioEnviado && contrasena.isBlank()
-
-    fun mostrarAviso() {
-        gestorFoco.clearFocus()
-        alcance.launch {
-            estadoAvisos.currentSnackbarData?.dismiss()
-            estadoAvisos.showSnackbar(mensajeProximamente)
-        }
+    val correoValido = Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches()
+    val errorContrasena = when {
+        contrasena.isBlank() -> R.string.acceso_error_contrasena
+        esRegistro && contrasena.length < 6 -> R.string.acceso_error_debil
+        else -> null
     }
+    val contrasenasDistintas = esRegistro && repetirContrasena != contrasena
 
-    // Esta primera versión valida el formulario; todavía no autentica al usuario.
     fun validarAcceso() {
-        correo = correo.trim()
+        if (estado.cargando) return
         formularioEnviado = true
-        if (Patterns.EMAIL_ADDRESS.matcher(correo).matches() && contrasena.isNotBlank()) {
-            mostrarAviso()
+        if (correoValido && errorContrasena == null && !contrasenasDistintas) {
+            gestorFoco.clearFocus()
+            alEnviar(correo.trim(), contrasena)
         }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
-        snackbarHost = { SnackbarHost(estadoAvisos) }
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { rellenoInterior ->
         Column(
             modifier = Modifier
@@ -140,13 +142,17 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
 
                 Spacer(Modifier.height(36.dp))
                 Text(
-                    text = stringResource(R.string.acceso_bienvenida),
+                    text = stringResource(
+                        if (esRegistro) R.string.acceso_crear_cuenta else R.string.acceso_bienvenida
+                    ),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.acceso_descripcion),
+                    text = stringResource(
+                        if (esRegistro) R.string.registro_descripcion else R.string.acceso_descripcion
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -154,13 +160,17 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
 
                 OutlinedTextField(
                     value = correo,
-                    onValueChange = { correo = it },
+                    onValueChange = {
+                        correo = it
+                        limpiarError()
+                    },
+                    enabled = !estado.cargando,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.acceso_correo)) },
                     placeholder = { Text(stringResource(R.string.acceso_ejemplo_correo)) },
                     singleLine = true,
-                    isError = correoIncorrecto,
-                    supportingText = if (correoIncorrecto) {
+                    isError = formularioEnviado && !correoValido,
+                    supportingText = if (formularioEnviado && !correoValido) {
                         { Text(stringResource(R.string.acceso_error_correo)) }
                     } else null,
                     keyboardOptions = KeyboardOptions(
@@ -168,20 +178,24 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
                         imeAction = ImeAction.Next
                     ),
                     keyboardActions = KeyboardActions(
-                        onNext = { gestorFoco.moveFocus(FocusDirection.Next) }
+                        onNext = { gestorFoco.moveFocus(FocusDirection.Down) }
                     ),
                     shape = RoundedCornerShape(12.dp)
                 )
                 Spacer(Modifier.height(16.dp))
                 OutlinedTextField(
                     value = contrasena,
-                    onValueChange = { contrasena = it },
+                    onValueChange = {
+                        contrasena = it
+                        limpiarError()
+                    },
+                    enabled = !estado.cargando,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.acceso_contrasena)) },
                     singleLine = true,
-                    isError = contrasenaVacia,
-                    supportingText = if (contrasenaVacia) {
-                        { Text(stringResource(R.string.acceso_error_contrasena)) }
+                    isError = formularioEnviado && errorContrasena != null,
+                    supportingText = if (formularioEnviado && errorContrasena != null) {
+                        { Text(stringResource(errorContrasena)) }
                     } else null,
                     visualTransformation = if (contrasenaVisible) {
                         VisualTransformation.None
@@ -189,7 +203,10 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
                         PasswordVisualTransformation()
                     },
                     trailingIcon = {
-                        TextButton(onClick = { contrasenaVisible = !contrasenaVisible }) {
+                        TextButton(
+                            onClick = { contrasenaVisible = !contrasenaVisible },
+                            enabled = !estado.cargando
+                        ) {
                             Text(
                                 stringResource(
                                     if (contrasenaVisible) R.string.acceso_ocultar_contrasena
@@ -200,21 +217,70 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
                     },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
+                        imeAction = if (esRegistro) ImeAction.Next else ImeAction.Done
                     ),
-                    keyboardActions = KeyboardActions(onDone = { validarAcceso() }),
+                    keyboardActions = KeyboardActions(
+                        onNext = { gestorFoco.moveFocus(FocusDirection.Down) },
+                        onDone = { validarAcceso() }
+                    ),
                     shape = RoundedCornerShape(12.dp)
                 )
+                if (esRegistro) {
+                    Spacer(Modifier.height(16.dp))
+                    OutlinedTextField(
+                        value = repetirContrasena,
+                        onValueChange = {
+                            repetirContrasena = it
+                            limpiarError()
+                        },
+                        enabled = !estado.cargando,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.registro_repetir_contrasena)) },
+                        singleLine = true,
+                        isError = formularioEnviado && contrasenasDistintas,
+                        supportingText = if (formularioEnviado && contrasenasDistintas) {
+                            { Text(stringResource(R.string.registro_error_confirmacion)) }
+                        } else null,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(onDone = { validarAcceso() }),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
+                estado.error?.let { mensaje ->
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(mensaje),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = { validarAcceso() },
+                    enabled = !estado.cargando,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.acceso_entrar),
+                        text = stringResource(
+                            when {
+                                estado.cargando && esRegistro -> R.string.registro_creando
+                                estado.cargando -> R.string.acceso_entrando
+                                esRegistro -> R.string.acceso_crear_cuenta
+                                else -> R.string.acceso_entrar
+                            }
+                        ),
                         modifier = Modifier.padding(vertical = 6.dp)
                     )
+                }
+                if (estado.cargando) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
                 Spacer(Modifier.height(20.dp))
                 Column(
@@ -222,21 +288,23 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = stringResource(R.string.acceso_sin_cuenta),
+                        text = stringResource(
+                            if (esRegistro) R.string.registro_con_cuenta else R.string.acceso_sin_cuenta
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
-                    TextButton(onClick = { mostrarAviso() }) {
-                        Text(stringResource(R.string.acceso_crear_cuenta))
+                    TextButton(
+                        onClick = alCambiarPantalla,
+                        enabled = !estado.cargando
+                    ) {
+                        Text(
+                            stringResource(
+                                if (esRegistro) R.string.registro_volver else R.string.acceso_crear_cuenta
+                            )
+                        )
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.acceso_estado),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
                 }
             }
         }
@@ -247,7 +315,12 @@ fun PantallaAcceso(modifier: Modifier = Modifier) {
 @Composable
 fun VistaPreviaAcceso() {
     TemaCookingHookah(temaOscuro = false, coloresDinamicos = false) {
-        PantallaAcceso()
+        PantallaAcceso(
+            alEnviar = { _, _ -> },
+            alCambiarPantalla = {},
+            estado = EstadoAcceso(),
+            limpiarError = {}
+        )
     }
 }
 
@@ -255,7 +328,12 @@ fun VistaPreviaAcceso() {
 @Composable
 fun VistaPreviaAccesoOscuro() {
     TemaCookingHookah(temaOscuro = true, coloresDinamicos = false) {
-        PantallaAcceso()
+        PantallaAcceso(
+            alEnviar = { _, _ -> },
+            alCambiarPantalla = {},
+            estado = EstadoAcceso(),
+            limpiarError = {}
+        )
     }
 }
 
@@ -263,6 +341,25 @@ fun VistaPreviaAccesoOscuro() {
 @Composable
 fun VistaPreviaAccesoHorizontal() {
     TemaCookingHookah(temaOscuro = false, coloresDinamicos = false) {
-        PantallaAcceso()
+        PantallaAcceso(
+            alEnviar = { _, _ -> },
+            alCambiarPantalla = {},
+            estado = EstadoAcceso(),
+            limpiarError = {}
+        )
+    }
+}
+
+@Preview(name = "Crear cuenta", showBackground = true, widthDp = 360, heightDp = 800)
+@Composable
+fun VistaPreviaRegistro() {
+    TemaCookingHookah {
+        PantallaAcceso(
+            alEnviar = { _, _ -> },
+            alCambiarPantalla = {},
+            estado = EstadoAcceso(),
+            limpiarError = {},
+            esRegistro = true
+        )
     }
 }

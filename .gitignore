@@ -22,6 +22,8 @@ local.properties
 *.keystore
 keystore.properties
 secrets.properties
+/app/google-services.json
+/firebase-debug.log
 
 # Documentacion local
 /docs/
