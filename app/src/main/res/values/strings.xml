@@ -44,6 +44,12 @@
         <item quantity="one">%d mezcla</item>
         <item quantity="other">%d mezclas</item>
     </plurals>
+    <string name="detalle_titulo">Detalle de mezcla</string>
+    <string name="detalle_volver">Volver</string>
+    <string name="detalle_ingredientes">Ingredientes</string>
+    <string name="detalle_guardar_favorita">Guardar en favoritos</string>
+    <string name="detalle_quitar_favorita">Quitar de favoritos</string>
+    <string name="detalle_no_encontrada">No se ha encontrado esta mezcla.</string>
     <string name="filtro_todas">Todas</string>
     <string name="filtro_frutales">Frutales</string>
     <string name="filtro_frescas">Frescas</string>

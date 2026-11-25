@@ -15,6 +15,7 @@ data class ProductoShisha(val marca: String, val nombre: String, val urlImagen: 
 data class SaborMezcla(val producto: ProductoShisha, val porcentaje: Int)
 
 data class MezclaComunidad(
+    val id: String,
     @StringRes val nombre: Int,
     val perfiles: List<PerfilMezcla>,
     val sabores: List<SaborMezcla>
@@ -28,6 +29,7 @@ private val love66 = ProductoShisha(
 
 val mezclasComunidad = listOf(
     MezclaComunidad(
+        id = "love-66-lady-killer",
         nombre = R.string.mezcla_love_lady,
         perfiles = listOf(PerfilMezcla.FRUTAL, PerfilMezcla.FRESCA),
         sabores = listOf(
@@ -39,6 +41,7 @@ val mezclasComunidad = listOf(
         )
     ),
     MezclaComunidad(
+        id = "naranja-limon-menta",
         nombre = R.string.mezcla_naranja_limon_menta,
         perfiles = listOf(PerfilMezcla.CITRICA, PerfilMezcla.FRESCA),
         sabores = listOf(
@@ -69,6 +72,7 @@ val mezclasComunidad = listOf(
         )
     ),
     MezclaComunidad(
+        id = "love-66-lucid-dream",
         nombre = R.string.mezcla_love_lucid,
         perfiles = listOf(PerfilMezcla.FRUTAL, PerfilMezcla.FRESCA),
         sabores = listOf(
@@ -84,6 +88,7 @@ val mezclasComunidad = listOf(
         )
     ),
     MezclaComunidad(
+        id = "kiwi-lima-limon",
         nombre = R.string.mezcla_kiwi_lima,
         perfiles = listOf(PerfilMezcla.FRUTAL, PerfilMezcla.CITRICA),
         sabores = listOf(
@@ -106,6 +111,7 @@ val mezclasComunidad = listOf(
         )
     ),
     MezclaComunidad(
+        id = "arroz-bergamota",
         nombre = R.string.mezcla_arroz_bergamota,
         perfiles = listOf(PerfilMezcla.DULCE, PerfilMezcla.CITRICA),
         sabores = listOf(
@@ -120,6 +126,7 @@ val mezclasComunidad = listOf(
         )
     ),
     MezclaComunidad(
+        id = "angel-lips-pina",
         nombre = R.string.mezcla_angel_pina,
         perfiles = listOf(PerfilMezcla.FRUTAL, PerfilMezcla.DULCE),
         sabores = listOf(

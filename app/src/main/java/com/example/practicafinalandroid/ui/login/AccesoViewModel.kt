@@ -15,24 +15,30 @@ import kotlinx.coroutines.flow.update
 data class EstadoAcceso(
     val correoUsuario: String? = null,
     val cargando: Boolean = false,
-    @StringRes val error: Int? = null
+    @StringRes val error: Int? = null,
+    val idUsuario: String? = null
 )
 
 class AccesoViewModel(
     private val repositorio: RepositorioAutenticacion
 ) : ViewModel() {
     private val _estado = MutableStateFlow(
-        EstadoAcceso(
-            correoUsuario = repositorio.correoActual,
-            error = if (repositorio.configurado) null else R.string.acceso_error_configuracion
-        )
+        repositorio.usuarioActual.let { usuario ->
+            EstadoAcceso(
+                correoUsuario = usuario?.correo,
+                error = if (repositorio.configurado) null else R.string.acceso_error_configuracion,
+                idUsuario = usuario?.id
+            )
+        }
     )
     val estado: StateFlow<EstadoAcceso> = _estado.asStateFlow()
 
     private var activo = true
-    private val dejarDeObservar = repositorio.observarSesion { correo ->
+    private val dejarDeObservar = repositorio.observarSesion { usuario ->
         if (activo) {
-            _estado.update { it.copy(correoUsuario = correo) }
+            _estado.update {
+                it.copy(correoUsuario = usuario?.correo, idUsuario = usuario?.id)
+            }
         }
     }
 
@@ -71,8 +77,10 @@ class AccesoViewModel(
         val alTerminar: (Exception?) -> Unit = { error ->
             if (activo) {
                 _estado.update {
+                    val usuario = repositorio.usuarioActual
                     it.copy(
-                        correoUsuario = repositorio.correoActual,
+                        correoUsuario = usuario?.correo,
+                        idUsuario = usuario?.id,
                         cargando = false,
                         error = error?.let { causa -> obtenerMensaje(causa, registrando) }
                     )

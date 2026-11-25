@@ -4,20 +4,26 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 
+data class UsuarioSesion(val id: String, val correo: String)
+
 class RepositorioAutenticacion(private val autenticacion: FirebaseAuth?) {
     val configurado: Boolean
         get() = autenticacion != null
 
-    val correoActual: String?
-        get() = autenticacion?.currentUser?.email
+    val usuarioActual: UsuarioSesion?
+        get() {
+            val usuario = autenticacion?.currentUser ?: return null
+            val correo = usuario.email ?: return null
+            return UsuarioSesion(usuario.uid, correo)
+        }
 
-    fun observarSesion(alCambiar: (String?) -> Unit): () -> Unit {
+    fun observarSesion(alCambiar: (UsuarioSesion?) -> Unit): () -> Unit {
         val servicio = autenticacion ?: run {
             alCambiar(null)
             return {}
         }
         val observador = FirebaseAuth.AuthStateListener {
-            alCambiar(it.currentUser?.email)
+            alCambiar(usuarioActual)
         }
         servicio.addAuthStateListener(observador)
         return { servicio.removeAuthStateListener(observador) }
