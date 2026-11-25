@@ -28,6 +28,42 @@
     <string name="registro_con_cuenta">¿Ya tienes cuenta?</string>
     <string name="registro_volver">Iniciar sesión</string>
     <string name="registro_creando">Creando cuenta…</string>
-    <string name="sesion_titulo">Sesión iniciada</string>
     <string name="sesion_cerrar">Cerrar sesión</string>
+
+    <string name="inicio_titulo">Explora las mezclas</string>
+    <string name="inicio_descripcion">Recetas de ejemplo con proporciones para cada sabor.</string>
+    <string name="inicio_buscar">Buscar mezcla o sabor</string>
+    <string name="inicio_borrar_busqueda">Borrar</string>
+    <string name="inicio_cuenta">Cuenta</string>
+    <string name="inicio_sin_resultados">No hay mezclas que coincidan.</string>
+    <string name="inicio_ver_todas">Ver todas las mezclas</string>
+    <string name="inicio_porcentaje">%1$d %%</string>
+    <plurals name="inicio_resultados">
+        <item quantity="one">%d mezcla</item>
+        <item quantity="other">%d mezclas</item>
+    </plurals>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_frutales">Frutales</string>
+    <string name="filtro_frescas">Frescas</string>
+    <string name="filtro_dulces">Dulces</string>
+    <string name="filtro_citricas">Cítricas</string>
+    <string name="perfil_frutal">Frutal</string>
+    <string name="perfil_fresca">Fresca</string>
+    <string name="perfil_dulce">Dulce</string>
+    <string name="perfil_citrica">Cítrica</string>
+    <string name="mezcla_mango_fresco">Mango fresco</string>
+    <string name="mezcla_citrico_suave">Cítrico suave</string>
+    <string name="mezcla_frutos_bosque">Frutos del bosque</string>
+    <string name="mezcla_dulce_tropical">Dulce tropical</string>
+    <string name="mezcla_uva_fresca">Uva fresca</string>
+    <string name="sabor_mango">Mango</string>
+    <string name="sabor_menta">Menta</string>
+    <string name="sabor_lima">Lima</string>
+    <string name="sabor_limon">Limón</string>
+    <string name="sabor_naranja">Naranja</string>
+    <string name="sabor_frutos_rojos">Frutos rojos</string>
+    <string name="sabor_uva">Uva</string>
+    <string name="sabor_pina">Piña</string>
+    <string name="sabor_coco">Coco</string>
+    <string name="sabor_vainilla">Vainilla</string>
 </resources>
