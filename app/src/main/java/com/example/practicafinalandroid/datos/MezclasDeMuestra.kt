@@ -10,7 +10,7 @@ enum class PerfilMezcla(@StringRes val nombre: Int, @StringRes val filtro: Int) 
     CITRICA(R.string.perfil_citrica, R.string.filtro_citricas)
 }
 
-data class ProductoShisha(val marca: String, val nombre: String, val enlaceEnvase: String)
+data class ProductoShisha(val marca: String, val nombre: String, val urlImagen: String)
 
 data class SaborMezcla(val producto: ProductoShisha, val porcentaje: Int)
 
@@ -23,7 +23,7 @@ data class MezclaComunidad(
 private val love66 = ProductoShisha(
     "Adalya",
     "Love 66",
-    "https://www.adalyatobacco.com/tr/product-detail/love66_53"
+    "https://iconhookah.com/cdn/shop/products/AdalyaLove66250ghookahshishatobacco_800x.jpg?v=1680582383"
 )
 
 val mezclasComunidad = listOf(
@@ -33,7 +33,7 @@ val mezclasComunidad = listOf(
         sabores = listOf(
             SaborMezcla(love66, 50),
             SaborMezcla(
-                ProductoShisha("Adalya", "Lady Killer", "https://www.adalyatobacco.com/tr/product-detail/lady-killer_4950"),
+                ProductoShisha("Adalya", "Lady Killer", "https://cdn.shopify.com/s/files/1/0082/3502/4466/products/AdalyaLadyKiller250ghookahshishatobacco.jpg?v=1676397735&width=540"),
                 50
             )
         )
@@ -91,7 +91,7 @@ val mezclasComunidad = listOf(
                 ProductoShisha(
                     "MustHave",
                     "Kiwi Smoothie",
-                    "https://musthave.ru/tabak-dlya-kalyana-musthave-kiwi-smoothie/"
+                    "https://musthave.ru/wa-data/public/shop/products/36/00/36/images/802/802.500x0.png"
                 ),
                 50
             ),
@@ -99,7 +99,7 @@ val mezclasComunidad = listOf(
                 ProductoShisha(
                     "MustHave",
                     "Lemon-Lime",
-                    "https://musthave.ru/tabak-dlya-kalyana-musthave-lemon-lime/"
+                    "https://musthave.ru/wa-data/public/shop/products/32/00/32/images/821/821.500x0.png"
                 ),
                 50
             )
@@ -110,11 +110,11 @@ val mezclasComunidad = listOf(
         perfiles = listOf(PerfilMezcla.DULCE, PerfilMezcla.CITRICA),
         sabores = listOf(
             SaborMezcla(
-                ProductoShisha("MustHave", "Milky Rice", "https://musthave.ru/tabak-dlya-kalyana-musthave-milky-rice/"),
+                ProductoShisha("MustHave", "Milky Rice", "https://musthave.ru/wa-data/public/shop/products/54/00/54/images/854/854.500x0.png"),
                 60
             ),
             SaborMezcla(
-                ProductoShisha("Darkside", "Bergamonstr", "https://darkside-world.com/products/catalog/bergamonstr"),
+                ProductoShisha("Darkside", "Bergamonstr", "https://www.shanti.eu/Shanti/media/static-media/da1dd707-6eb9-401d-b276-acc002d36817%40w800.jpg"),
                 40
             )
         )
@@ -127,7 +127,7 @@ val mezclasComunidad = listOf(
                 ProductoShisha(
                     "Adalya",
                     "Angel Lips",
-                    "https://www.adalyatobacco.com/tr/product-detail/angel-lips_495452"
+                    "https://iconhookah.com/cdn/shop/products/AdalyahookahshishatobaccoANGELLIPS_41cb65cb-a1e9-4976-8854-af731171c2cb.jpg?v=1676395154&width=540"
                 ),
                 60
             ),
@@ -135,7 +135,7 @@ val mezclasComunidad = listOf(
                 ProductoShisha(
                     "MustHave",
                     "Pineapple Rings",
-                    "https://musthave.ru/tabak-dlya-kalyana-musthave-pineapple-rings/"
+                    "https://musthave.ru/wa-data/public/shop/products/11/00/11/images/848/848.500x0.png"
                 ),
                 40
             )

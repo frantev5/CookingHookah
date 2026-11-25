@@ -38,9 +38,8 @@
     <string name="inicio_sin_resultados">No hay mezclas que coincidan.</string>
     <string name="inicio_ver_todas">Ver todas las mezclas</string>
     <string name="inicio_porcentaje">%1$d %%</string>
-    <string name="inicio_envase">Envase</string>
-    <string name="inicio_ver_envase">Ver el envase de %1$s %2$s</string>
-    <string name="inicio_error_enlace">El enlace no se ha podido abrir.</string>
+    <string name="inicio_ampliar_foto">Ampliar la imagen de %1$s %2$s</string>
+    <string name="inicio_cerrar_foto">Cerrar</string>
     <plurals name="inicio_resultados">
         <item quantity="one">%d mezcla</item>
         <item quantity="other">%d mezclas</item>

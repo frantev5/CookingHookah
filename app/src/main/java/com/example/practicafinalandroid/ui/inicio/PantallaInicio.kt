@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,8 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,15 +47,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -69,12 +68,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.practicafinalandroid.R
 import com.example.practicafinalandroid.datos.MezclaComunidad
 import com.example.practicafinalandroid.datos.PerfilMezcla
+import com.example.practicafinalandroid.datos.ProductoShisha
 import com.example.practicafinalandroid.datos.mezclasComunidad
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
-import kotlinx.coroutines.launch
 import java.text.Normalizer
 import java.util.Locale
 
@@ -84,6 +84,7 @@ private val separadoresBusqueda = Regex("[^\\p{L}\\p{N}]+")
 fun PantallaInicio(correo: String, alCerrarSesion: () -> Unit) {
     var busqueda by rememberSaveable { mutableStateOf("") }
     var perfilElegido by rememberSaveable { mutableStateOf<PerfilMezcla?>(null) }
+    var productoSeleccionado by remember { mutableStateOf<ProductoShisha?>(null) }
     val recursos = LocalContext.current.resources
     val consulta = normalizar(busqueda)
     val mezclasVisibles = mezclasComunidad.filter { mezcla ->
@@ -98,22 +99,13 @@ fun PantallaInicio(correo: String, alCerrarSesion: () -> Unit) {
         coincidePerfil && coincideBusqueda
     }
     val foco = LocalFocusManager.current
-    val navegador = LocalUriHandler.current
-    val avisos = remember { SnackbarHostState() }
-    val corrutinas = rememberCoroutineScope()
-    val errorEnlace = stringResource(R.string.inicio_error_enlace)
 
-    fun abrirEnlace(enlace: String) {
-        try {
-            navegador.openUri(enlace)
-        } catch (_: IllegalArgumentException) {
-            corrutinas.launch { avisos.showSnackbar(errorEnlace) }
-        }
+    productoSeleccionado?.let { producto ->
+        FotoAmpliada(producto, alCerrar = { productoSeleccionado = null })
     }
 
     Scaffold(
         topBar = { BarraInicio(correo, alCerrarSesion) },
-        snackbarHost = { SnackbarHost(avisos) },
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.background
     ) { relleno ->
@@ -204,7 +196,10 @@ fun PantallaInicio(correo: String, alCerrarSesion: () -> Unit) {
                     }
                 }
                 items(mezclasVisibles, key = { it.nombre }) { mezcla ->
-                    TarjetaMezcla(mezcla, ::abrirEnlace)
+                    TarjetaMezcla(mezcla) { producto ->
+                        foco.clearFocus()
+                        productoSeleccionado = producto
+                    }
                 }
             }
         }
@@ -279,7 +274,7 @@ private fun FiltrosDeSabor(perfilElegido: PerfilMezcla?, alElegir: (PerfilMezcla
 }
 
 @Composable
-private fun TarjetaMezcla(mezcla: MezclaComunidad, alAbrirEnlace: (String) -> Unit) {
+private fun TarjetaMezcla(mezcla: MezclaComunidad, alVerProducto: (ProductoShisha) -> Unit) {
     val colores = MaterialTheme.colorScheme
     val coloresSabores = listOf(colores.primary, colores.tertiary, colores.onSurfaceVariant)
     val recursos = LocalContext.current.resources
@@ -313,11 +308,11 @@ private fun TarjetaMezcla(mezcla: MezclaComunidad, alAbrirEnlace: (String) -> Un
                     )
                 }
             }
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 mezcla.sabores.forEachIndexed { i, sabor ->
                     val producto = sabor.producto
-                    val descripcionEnvase = stringResource(
-                        R.string.inicio_ver_envase,
+                    val descripcionFoto = stringResource(
+                        R.string.inicio_ampliar_foto,
                         producto.marca,
                         producto.nombre
                     )
@@ -326,10 +321,16 @@ private fun TarjetaMezcla(mezcla: MezclaComunidad, alAbrirEnlace: (String) -> Un
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier.size(8.dp)
-                                .background(coloresSabores[i % coloresSabores.size], CircleShape)
-                        )
+                        Surface(
+                            onClick = { alVerProducto(producto) },
+                            modifier = Modifier
+                                .size(56.dp)
+                                .semantics { contentDescription = descripcionFoto },
+                            color = colores.surfaceVariant,
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            FotoProducto(producto, Modifier.padding(4.dp))
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = producto.nombre,
@@ -342,24 +343,57 @@ private fun TarjetaMezcla(mezcla: MezclaComunidad, alAbrirEnlace: (String) -> Un
                                 color = colores.onSurfaceVariant
                             )
                         }
-                        Text(
-                            text = stringResource(R.string.inicio_porcentaje, sabor.porcentaje),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        TextButton(
-                            onClick = { alAbrirEnlace(producto.enlaceEnvase) },
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                            modifier = Modifier.heightIn(min = 48.dp)
-                                .semantics { contentDescription = descripcionEnvase }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(stringResource(R.string.inicio_envase))
+                            Text(
+                                text = stringResource(R.string.inicio_porcentaje, sabor.porcentaje),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Box(
+                                modifier = Modifier.size(8.dp)
+                                    .background(coloresSabores[i % coloresSabores.size], CircleShape)
+                            )
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun FotoProducto(producto: ProductoShisha, modifier: Modifier) {
+    val imagenAlternativa = painterResource(R.drawable.ic_imagen_producto)
+    AsyncImage(
+        model = producto.urlImagen,
+        contentDescription = null,
+        modifier = modifier,
+        placeholder = imagenAlternativa,
+        error = imagenAlternativa,
+        contentScale = ContentScale.Inside
+    )
+}
+
+@Composable
+private fun FotoAmpliada(producto: ProductoShisha, alCerrar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = alCerrar,
+        title = { Text(producto.nombre) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(producto.marca, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FotoProducto(producto, Modifier.fillMaxWidth().height(200.dp))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = alCerrar) {
+                Text(stringResource(R.string.inicio_cerrar_foto))
+            }
+        }
+    )
 }
 
 private fun normalizar(texto: String): String =
