@@ -1,6 +1,5 @@
 package com.example.practicafinalandroid.ui.inicio
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -58,13 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.practicafinalandroid.R
-import com.example.practicafinalandroid.datos.MezclaComunidad
 import com.example.practicafinalandroid.datos.PerfilMezcla
 import com.example.practicafinalandroid.datos.ProductoShisha
 import com.example.practicafinalandroid.datos.mezclasComunidad
-import com.example.practicafinalandroid.ui.mezclas.BarraProporciones
 import com.example.practicafinalandroid.ui.mezclas.FotoAmpliada
-import com.example.practicafinalandroid.ui.mezclas.IngredientesMezcla
+import com.example.practicafinalandroid.ui.mezclas.TarjetaMezcla
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
 import java.text.Normalizer
 import java.util.Locale
@@ -271,41 +267,6 @@ private fun FiltrosDeSabor(perfilElegido: PerfilMezcla?, alElegir: (PerfilMezcla
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
-        }
-    }
-}
-
-@Composable
-private fun TarjetaMezcla(
-    mezcla: MezclaComunidad,
-    alAbrir: () -> Unit,
-    alVerProducto: (ProductoShisha) -> Unit
-) {
-    val colores = MaterialTheme.colorScheme
-    val recursos = LocalContext.current.resources
-
-    Surface(
-        onClick = alAbrir,
-        modifier = Modifier.fillMaxWidth(),
-        color = colores.surface,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, colores.outline.copy(alpha = 0.42f))
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(mezcla.nombre),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = mezcla.perfiles.joinToString(" · ") { recursos.getString(it.nombre) },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colores.onSurfaceVariant
-                )
-            }
-            BarraProporciones(mezcla.sabores)
-            IngredientesMezcla(mezcla.sabores, alVerProducto = alVerProducto)
         }
     }
 }

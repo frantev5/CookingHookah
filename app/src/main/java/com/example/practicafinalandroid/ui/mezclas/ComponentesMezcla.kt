@@ -1,5 +1,6 @@
 package com.example.practicafinalandroid.ui.mezclas
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -31,8 +33,44 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.practicafinalandroid.R
+import com.example.practicafinalandroid.datos.MezclaComunidad
 import com.example.practicafinalandroid.datos.ProductoShisha
 import com.example.practicafinalandroid.datos.SaborMezcla
+
+@Composable
+internal fun TarjetaMezcla(
+    mezcla: MezclaComunidad,
+    alAbrir: () -> Unit,
+    alVerProducto: (ProductoShisha) -> Unit
+) {
+    val colores = MaterialTheme.colorScheme
+    val recursos = LocalContext.current.resources
+
+    Surface(
+        onClick = alAbrir,
+        modifier = Modifier.fillMaxWidth(),
+        color = colores.surface,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, colores.outline.copy(alpha = 0.42f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(mezcla.nombre),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = mezcla.perfiles.joinToString(" · ") { recursos.getString(it.nombre) },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colores.onSurfaceVariant
+                )
+            }
+            BarraProporciones(mezcla.sabores)
+            IngredientesMezcla(mezcla.sabores, alVerProducto = alVerProducto)
+        }
+    }
+}
 
 @Composable
 private fun coloresDeSabores() = with(MaterialTheme.colorScheme) {

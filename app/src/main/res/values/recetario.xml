@@ -1,0 +1,12 @@
+<resources>
+    <string name="recetario_titulo">Mi recetario</string>
+    <string name="recetario_volver">Volver</string>
+    <string name="recetario_descripcion">Abre una mezcla para consultar sus ingredientes o quitarla de favoritos.</string>
+    <string name="recetario_vacio_titulo">Guarda tu primera mezcla</string>
+    <string name="recetario_vacio_descripcion">Abre una mezcla y pulsa «Guardar en favoritos». Después la encontrarás aquí.</string>
+    <string name="recetario_explorar">Explorar mezclas</string>
+    <plurals name="recetario_resultados">
+        <item quantity="one">%d mezcla guardada</item>
+        <item quantity="other">%d mezclas guardadas</item>
+    </plurals>
+</resources>

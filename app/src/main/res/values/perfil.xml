@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="perfil_titulo">Perfil y ajustes</string>
+    <string name="perfil_volver">Volver</string>
+    <string name="perfil_cuenta">Tu cuenta</string>
+    <string name="perfil_correo">Correo electrónico</string>
+    <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+    <string name="perfil_apariencia">Apariencia</string>
+    <string name="perfil_tema_descripcion">Elige cómo quieres ver CookingHookah. La preferencia se guarda en este dispositivo.</string>
+    <string name="perfil_tema_sistema">Sistema</string>
+    <string name="perfil_tema_sistema_descripcion">Sigue el aspecto del dispositivo</string>
+    <string name="perfil_tema_claro">Claro</string>
+    <string name="perfil_tema_claro_descripcion">Usa siempre colores claros</string>
+    <string name="perfil_tema_oscuro">Oscuro</string>
+    <string name="perfil_tema_oscuro_descripcion">Usa siempre colores oscuros</string>
+</resources>

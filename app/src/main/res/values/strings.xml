@@ -30,6 +30,10 @@
     <string name="registro_creando">Creando cuenta…</string>
     <string name="sesion_cerrar">Cerrar sesión</string>
 
+    <string name="navegacion_inicio">Inicio</string>
+    <string name="navegacion_recetario">Mi recetario</string>
+    <string name="navegacion_perfil">Perfil</string>
+
     <string name="inicio_titulo">Explora las mezclas</string>
     <string name="inicio_descripcion">Recetas compartidas por la comunidad, con marcas y porcentajes.</string>
     <string name="inicio_buscar">Buscar mezcla, marca o sabor</string>
