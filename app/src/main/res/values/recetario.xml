@@ -1,12 +1,22 @@
 <resources>
     <string name="recetario_titulo">Mi recetario</string>
     <string name="recetario_volver">Volver</string>
-    <string name="recetario_descripcion">Abre una mezcla para consultar sus ingredientes o quitarla de favoritos.</string>
-    <string name="recetario_vacio_titulo">Guarda tu primera mezcla</string>
-    <string name="recetario_vacio_descripcion">Abre una mezcla y pulsa «Guardar en favoritos». Después la encontrarás aquí.</string>
+    <string name="recetario_nueva_mezcla">Nueva mezcla</string>
+    <string name="recetario_propias_titulo">Mis mezclas</string>
+    <string name="recetario_propias_vacio">Todavía no has creado ninguna mezcla.</string>
+    <string name="recetario_vacio_titulo">Tus favoritas</string>
+    <string name="recetario_vacio_descripcion">Guarda una mezcla del catálogo para encontrarla aquí.</string>
     <string name="recetario_explorar">Explorar mezclas</string>
+    <string name="recetario_editar">Editar</string>
+    <string name="recetario_editar_nombre">Editar mezcla %1$s</string>
+    <string name="recetario_eliminar">Eliminar</string>
+    <string name="recetario_eliminar_nombre">Eliminar mezcla %1$s</string>
+    <string name="recetario_eliminar_titulo">¿Eliminar esta mezcla?</string>
+    <string name="recetario_eliminar_descripcion">Se eliminará «%1$s» de tus mezclas.</string>
+    <string name="recetario_cancelar">Cancelar</string>
+    <string name="recetario_sabor_resumen">%1$d %% %2$s %3$s</string>
     <plurals name="recetario_resultados">
-        <item quantity="one">%d mezcla guardada</item>
-        <item quantity="other">%d mezclas guardadas</item>
+        <item quantity="one">%d favorita</item>
+        <item quantity="other">%d favoritas</item>
     </plurals>
 </resources>

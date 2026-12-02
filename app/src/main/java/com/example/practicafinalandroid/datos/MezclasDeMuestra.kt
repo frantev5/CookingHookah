@@ -149,3 +149,8 @@ val mezclasComunidad = listOf(
         )
     )
 )
+
+val productosCatalogo: List<ProductoShisha> = mezclasComunidad
+    .flatMap { mezcla -> mezcla.sabores.map { it.producto } }
+    .distinctBy { it.marca to it.nombre }
+    .sortedWith(compareBy({ it.marca }, { it.nombre }))

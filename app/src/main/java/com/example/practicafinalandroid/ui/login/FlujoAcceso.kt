@@ -38,14 +38,14 @@ import com.example.practicafinalandroid.datos.mezclasComunidad
 import com.example.practicafinalandroid.ui.inicio.PantallaInicio
 import com.example.practicafinalandroid.ui.mezclas.PantallaDetalleMezcla
 import com.example.practicafinalandroid.ui.perfil.PantallaPerfil
-import com.example.practicafinalandroid.ui.recetario.PantallaRecetario
+import com.example.practicafinalandroid.ui.recetario.RUTA_RECETARIO
+import com.example.practicafinalandroid.ui.recetario.destinosRecetario
 
 private const val RUTA_ACCESO = "acceso"
 private const val RUTA_REGISTRO = "registro"
 private const val RUTA_INICIO = "inicio"
 private const val RUTA_DETALLE = "detalle"
 private const val ARG_ID_MEZCLA = "idMezcla"
-private const val RUTA_RECETARIO = "recetario"
 private const val RUTA_PERFIL = "perfil"
 
 @Composable
@@ -147,13 +147,13 @@ private fun FlujoConSesion(
                     alAbrirMezcla = abrirDetalle
                 )
             }
-            composable(RUTA_RECETARIO) {
-                PantallaRecetario(
-                    mezclas = mezclasComunidad.filter { it.id in idsFavoritas },
-                    alAbrirMezcla = abrirDetalle,
-                    alVolver = { navegacion.popBackStack(RUTA_INICIO, false) }
-                )
-            }
+            destinosRecetario(
+                navegacion = navegacion,
+                idUsuario = idUsuario,
+                favoritas = { mezclasComunidad.filter { it.id in idsFavoritas } },
+                alAbrirFavorita = abrirDetalle,
+                alVolver = { navegacion.popBackStack(RUTA_INICIO, false) }
+            )
             composable(RUTA_PERFIL) {
                 PantallaPerfil(
                     correo = correoUsuario,

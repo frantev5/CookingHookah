@@ -1,0 +1,33 @@
+<resources>
+    <string name="editor_crear_titulo">Crear mezcla</string>
+    <string name="editor_editar_titulo">Editar mezcla</string>
+    <string name="editor_volver">Volver</string>
+    <string name="editor_descripcion" formatted="false">Elige tus sabores y reparte el 100 % entre ellos.</string>
+    <string name="editor_nombre">Nombre de la mezcla</string>
+    <string name="editor_error_nombre">Escribe un nombre para tu mezcla.</string>
+    <string name="editor_perfiles">¿Cómo es la mezcla?</string>
+    <string name="editor_error_perfiles">Elige al menos una etiqueta.</string>
+    <string name="editor_ingredientes">Ingredientes</string>
+    <string name="editor_ingredientes_ayuda">Usa entre 2 y 4 productos diferentes.</string>
+    <string name="editor_ingrediente">Ingrediente %1$d</string>
+    <string name="editor_producto">Producto %1$d</string>
+    <string name="editor_seleccionar_producto">Selecciona un producto</string>
+    <string name="editor_producto_completo">%1$s · %2$s</string>
+    <string name="editor_error_producto">Elige un producto del catálogo.</string>
+    <string name="editor_error_duplicado">Este producto ya está en la mezcla.</string>
+    <string name="editor_porcentaje">Porcentaje %1$d</string>
+    <string name="editor_porcentaje_simbolo" formatted="false">%</string>
+    <string name="editor_error_porcentaje">Introduce un porcentaje entre 1 y 100.</string>
+    <string name="editor_quitar">Quitar</string>
+    <string name="editor_quitar_descripcion">Quitar ingrediente %1$d</string>
+    <string name="editor_anadir">Añadir ingrediente</string>
+    <string name="editor_error_cantidad">La mezcla debe tener entre 2 y 4 ingredientes.</string>
+    <string name="editor_error_total" formatted="false">La suma de los porcentajes debe ser 100 %.</string>
+    <string name="editor_total">Total: %1$d %%</string>
+    <string name="editor_pendiente">Falta repartir %1$d %%.</string>
+    <string name="editor_sobrante">Sobran %1$d %%.</string>
+    <string name="editor_total_correcto" formatted="false">El reparto suma el 100 %.</string>
+    <string name="editor_guardar">Guardar mezcla</string>
+    <string name="editor_guardar_cambios">Guardar cambios</string>
+    <string name="editor_guardando">Guardando…</string>
+</resources>
