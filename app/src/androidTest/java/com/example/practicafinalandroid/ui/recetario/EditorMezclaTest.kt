@@ -19,7 +19,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.practicafinalandroid.datos.RepositorioRecetasPropias
-import com.example.practicafinalandroid.datos.productosCatalogo
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
 import java.util.UUID
 import kotlinx.coroutines.flow.first
@@ -61,8 +60,8 @@ class EditorMezclaTest {
         pantalla.onNodeWithText("Nueva mezcla").performClick()
         pantalla.onNodeWithText("Nombre de la mezcla").performTextReplacement("Prueba frutal")
         pantalla.onNodeWithText("Frutal").performScrollTo().performClick()
-        elegirProducto(1, productosCatalogo[0].nombre)
-        elegirProducto(2, productosCatalogo[1].nombre)
+        elegirProducto(1, "Forever Gold", "Wake Up")
+        elegirProducto(2, "Dozaj", "R.I.P. Nairobi")
         escribirPorcentaje(1, "40")
         escribirPorcentaje(2, "50")
         pantalla.onNodeWithText("Guardar mezcla").performScrollTo().performClick()
@@ -72,6 +71,7 @@ class EditorMezclaTest {
         pantalla.onNodeWithText("Guardar mezcla").performScrollTo().performClick()
         esperarTexto("Mis mezclas")
         esperarTexto("Prueba frutal")
+        pantalla.onNodeWithText("40 % Forever Gold Wake Up · 60 % Dozaj R.I.P. Nairobi").assertExists()
         pantalla.onNodeWithContentDescription("Editar mezcla Prueba frutal").performClick()
 
         pantalla.onNodeWithText("Nombre de la mezcla").performTextReplacement("Frutal editada")
@@ -83,9 +83,9 @@ class EditorMezclaTest {
         esperarTexto("Todavía no has creado ninguna mezcla.")
     }
 
-    private fun elegirProducto(numero: Int, nombre: String) {
+    private fun elegirProducto(numero: Int, marca: String, nombre: String) {
         pantalla.onNodeWithText("Producto $numero").performScrollTo().performTouchInput { click() }
-        pantalla.onNodeWithText(nombre).performClick()
+        pantalla.onNode(hasText(nombre) and hasText(marca) and hasClickAction()).performScrollTo().performClick()
     }
 
     private fun escribirPorcentaje(numero: Int, porcentaje: String) {

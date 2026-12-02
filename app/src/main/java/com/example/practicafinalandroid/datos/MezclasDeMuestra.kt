@@ -150,7 +150,13 @@ val mezclasComunidad = listOf(
     )
 )
 
-val productosCatalogo: List<ProductoShisha> = mezclasComunidad
+private val productosDeRecetas = mezclasComunidad
     .flatMap { mezcla -> mezcla.sabores.map { it.producto } }
     .distinctBy { it.marca to it.nombre }
     .sortedWith(compareBy({ it.marca }, { it.nombre }))
+
+// Los borradores del editor conservan el índice de los productos ya existentes.
+val productosCatalogo: List<ProductoShisha> = productosDeRecetas + listOf(
+    ProductoShisha("Forever Gold", "Wake Up", "https://forevergold.es/wp-content/uploads/2022/05/WAKE-UP.jpg"),
+    ProductoShisha("Dozaj", "R.I.P. Nairobi", "https://ashishe.com/images/xpefvcyvv491vfk6h9cd.jpg")
+)

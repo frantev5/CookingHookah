@@ -68,6 +68,9 @@ import com.example.practicafinalandroid.datos.SaborMezcla
 import com.example.practicafinalandroid.datos.productosCatalogo
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
 
+private val productosPorMarca = productosCatalogo.withIndex()
+    .sortedWith(compareBy({ it.value.marca }, { it.value.nombre }))
+
 private data class IngredienteBorrador(
     val idFila: Int,
     val indiceProducto: Int = -1,
@@ -423,7 +426,7 @@ private fun CampoIngrediente(
                     expanded = menuAbierto && habilitado,
                     onDismissRequest = { menuAbierto = false }
                 ) {
-                    productosCatalogo.forEachIndexed { indice, productoCatalogo ->
+                    productosPorMarca.forEach { (indice, productoCatalogo) ->
                         DropdownMenuItem(
                             enabled = indice !in productosOcupados,
                             text = {
