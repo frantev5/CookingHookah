@@ -1,5 +1,6 @@
 package com.example.practicafinalandroid.ui.inicio
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +31,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +64,7 @@ import com.example.practicafinalandroid.R
 import com.example.practicafinalandroid.datos.PerfilMezcla
 import com.example.practicafinalandroid.datos.ProductoShisha
 import com.example.practicafinalandroid.datos.mezclasComunidad
+import com.example.practicafinalandroid.datos.recomendarMezclas
 import com.example.practicafinalandroid.ui.mezclas.FotoAmpliada
 import com.example.practicafinalandroid.ui.mezclas.TarjetaMezcla
 import com.example.practicafinalandroid.ui.theme.TemaCookingHookah
@@ -66,6 +72,11 @@ import java.text.Normalizer
 import java.util.Locale
 
 private val separadoresBusqueda = Regex("[^\\p{L}\\p{N}]+")
+
+private val guardadoPerfilesRecomendador = listSaver<Set<PerfilMezcla>, String>(
+    save = { perfiles -> perfiles.map { it.name } },
+    restore = { nombres -> PerfilMezcla.entries.filter { it.name in nombres }.toSet() }
+)
 
 @Composable
 fun PantallaInicio(
@@ -75,6 +86,12 @@ fun PantallaInicio(
 ) {
     var busqueda by rememberSaveable { mutableStateOf("") }
     var perfilElegido by rememberSaveable { mutableStateOf<PerfilMezcla?>(null) }
+    var modoRecomendador by rememberSaveable { mutableStateOf(false) }
+    var perfilesRecomendador by rememberSaveable(stateSaver = guardadoPerfilesRecomendador) {
+        mutableStateOf(emptySet<PerfilMezcla>())
+    }
+    val estadoCatalogo = rememberLazyGridState()
+    val estadoRecomendador = rememberLazyGridState()
     var productoSeleccionado by remember { mutableStateOf<ProductoShisha?>(null) }
     val recursos = LocalContext.current.resources
     val consulta = normalizar(busqueda)
@@ -90,6 +107,9 @@ fun PantallaInicio(
         coincidePerfil && coincideBusqueda
     }
     val foco = LocalFocusManager.current
+    val recomendaciones = recomendarMezclas(mezclasComunidad, perfilesRecomendador)
+
+    BackHandler(enabled = modoRecomendador) { modoRecomendador = false }
 
     productoSeleccionado?.let { producto ->
         FotoAmpliada(producto, alCerrar = { productoSeleccionado = null })
@@ -106,87 +126,158 @@ fun PantallaInicio(
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 288.dp),
+                state = if (modoRecomendador) estadoRecomendador else estadoCatalogo,
                 modifier = Modifier.widthIn(max = 1024.dp).fillMaxSize(),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = stringResource(R.string.inicio_titulo),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.semantics { heading() }
-                        )
-                        Text(
-                            text = stringResource(R.string.inicio_descripcion),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = busqueda,
-                            onValueChange = { busqueda = it },
-                            label = { Text(stringResource(R.string.inicio_buscar)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { foco.clearFocus() }),
-                            trailingIcon = if (busqueda.isEmpty()) null else {
-                                { TextButton(onClick = { busqueda = "" }) {
-                                    Text(stringResource(R.string.inicio_borrar_busqueda))
-                                } }
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        FiltrosDeSabor(perfilElegido) { perfil ->
-                            foco.clearFocus()
-                            perfilElegido = perfil
-                        }
-                    }
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.inicio_resultados,
-                            mezclasVisibles.size,
-                            mezclasVisibles.size
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.semantics {
-                            heading()
-                            liveRegion = LiveRegionMode.Polite
-                        }
-                    )
-                }
-                if (mezclasVisibles.isEmpty()) {
+                if (modoRecomendador) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedButton(onClick = { modoRecomendador = false }) {
+                                Text(stringResource(R.string.recomendador_volver_catalogo))
+                            }
                             Text(
-                                text = stringResource(R.string.inicio_sin_resultados),
-                                style = MaterialTheme.typography.bodyLarge
+                                text = stringResource(R.string.recomendador_titulo),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.semantics { heading() }
                             )
-                            TextButton(
+                            Text(
+                                text = stringResource(R.string.recomendador_descripcion),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        SeleccionDePerfiles(perfilesRecomendador) { perfiles ->
+                            perfilesRecomendador = perfiles
+                        }
+                    }
+                    if (perfilesRecomendador.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = stringResource(R.string.recomendador_sin_seleccion),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                        }
+                    } else {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.recomendador_resultados,
+                                    recomendaciones.size,
+                                    recomendaciones.size
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.semantics {
+                                    heading()
+                                    liveRegion = LiveRegionMode.Polite
+                                }
+                            )
+                        }
+                        if (recomendaciones.isEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Text(
+                                    text = stringResource(R.string.recomendador_sin_resultados),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = stringResource(R.string.inicio_titulo),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            Text(
+                                text = stringResource(R.string.inicio_descripcion),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(
                                 onClick = {
                                     foco.clearFocus()
-                                    busqueda = ""
-                                    perfilElegido = null
-                                }
+                                    estadoRecomendador.requestScrollToItem(0)
+                                    modoRecomendador = true
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Text(stringResource(R.string.inicio_ver_todas))
+                                Text(stringResource(R.string.recomendador_abrir))
+                            }
+                        }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = busqueda,
+                                onValueChange = { busqueda = it },
+                                label = { Text(stringResource(R.string.inicio_buscar)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { foco.clearFocus() }),
+                                trailingIcon = if (busqueda.isEmpty()) null else {
+                                    { TextButton(onClick = { busqueda = "" }) {
+                                        Text(stringResource(R.string.inicio_borrar_busqueda))
+                                    } }
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            FiltrosDeSabor(perfilElegido) { perfil ->
+                                foco.clearFocus()
+                                perfilElegido = perfil
+                            }
+                        }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.inicio_resultados,
+                                mezclasVisibles.size,
+                                mezclasVisibles.size
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            }
+                        )
+                    }
+                    if (mezclasVisibles.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.inicio_sin_resultados),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                TextButton(
+                                    onClick = {
+                                        foco.clearFocus()
+                                        busqueda = ""
+                                        perfilElegido = null
+                                    }
+                                ) {
+                                    Text(stringResource(R.string.inicio_ver_todas))
+                                }
                             }
                         }
                     }
                 }
-                items(mezclasVisibles, key = { it.id }) { mezcla ->
+                items(if (modoRecomendador) recomendaciones else mezclasVisibles, key = { it.id }) { mezcla ->
                     TarjetaMezcla(
                         mezcla = mezcla,
                         alAbrir = {
@@ -267,6 +358,40 @@ private fun FiltrosDeSabor(perfilElegido: PerfilMezcla?, alElegir: (PerfilMezcla
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SeleccionDePerfiles(
+    perfilesElegidos: Set<PerfilMezcla>,
+    alCambiar: (Set<PerfilMezcla>) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PerfilMezcla.entries.forEach { perfil ->
+                FilterChip(
+                    selected = perfil in perfilesElegidos,
+                    onClick = {
+                        alCambiar(if (perfil in perfilesElegidos) {
+                            perfilesElegidos - perfil
+                        } else {
+                            perfilesElegidos + perfil
+                        })
+                    },
+                    label = { Text(stringResource(perfil.nombre)) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                )
+            }
+        }
+        if (perfilesElegidos.isNotEmpty()) {
+            TextButton(onClick = { alCambiar(emptySet()) }) {
+                Text(stringResource(R.string.recomendador_limpiar))
+            }
         }
     }
 }

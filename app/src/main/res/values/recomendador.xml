@@ -1,0 +1,13 @@
+<resources>
+    <string name="recomendador_abrir">Recomiéndame una mezcla</string>
+    <string name="recomendador_volver_catalogo">Volver al catálogo</string>
+    <string name="recomendador_titulo">Encuentra tu próxima mezcla</string>
+    <string name="recomendador_descripcion">Elige una o varias etiquetas. Te mostraremos hasta tres mezclas con todos esos perfiles.</string>
+    <string name="recomendador_sin_seleccion">Elige al menos una etiqueta para ver tus recomendaciones.</string>
+    <string name="recomendador_sin_resultados">No hay mezclas con todas esas etiquetas. Quita o cambia una para probar otra combinación.</string>
+    <string name="recomendador_limpiar">Quitar todas las etiquetas</string>
+    <plurals name="recomendador_resultados">
+        <item quantity="one">%d mezcla recomendada</item>
+        <item quantity="other">%d mezclas recomendadas</item>
+    </plurals>
+</resources>
