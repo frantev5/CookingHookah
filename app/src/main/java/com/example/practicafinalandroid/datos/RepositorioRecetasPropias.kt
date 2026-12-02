@@ -1,6 +1,7 @@
 package com.example.practicafinalandroid.datos
 
 import android.content.Context
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -11,8 +12,13 @@ data class RecetaPropia(
     val sabores: List<SaborMezcla>
 )
 
-class RepositorioRecetasPropias internal constructor(private val dao: RecetasDao) {
-    constructor(contexto: Context) : this(BaseDatosRecetas.obtener(contexto).recetas())
+class RepositorioRecetasPropias internal constructor(
+    private val base: BaseDatosRecetas,
+    private val fotos: FotosLaboratorio
+) {
+    constructor(contexto: Context) : this(BaseDatosRecetas.obtener(contexto), FotosLaboratorio(contexto))
+
+    private val dao = base.recetas()
 
     private val productos = productosCatalogo.associateBy { it.marca to it.nombre }
 
@@ -67,6 +73,9 @@ class RepositorioRecetasPropias internal constructor(private val dao: RecetasDao
 
     suspend fun eliminar(idUsuario: String, id: String) {
         require(idUsuario.isNotBlank() && id.isNotBlank())
-        dao.eliminar(idUsuario, id)
+        base.withTransaction {
+            dao.eliminar(idUsuario, id)
+            fotos.eliminarFotos(idUsuario, esPropia = true, idMezcla = id)
+        }
     }
 }

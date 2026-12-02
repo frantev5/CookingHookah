@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,7 +47,8 @@ fun PantallaDetalleMezcla(
     mezcla: MezclaComunidad?,
     esFavorita: Boolean,
     alVolver: () -> Unit,
-    alCambiarFavorita: () -> Unit
+    alCambiarFavorita: () -> Unit,
+    alAbrirLaboratorio: () -> Unit
 ) {
     var productoSeleccionado by remember(mezcla?.id) { mutableStateOf<ProductoShisha?>(null) }
     val colores = MaterialTheme.colorScheme
@@ -118,6 +120,9 @@ fun PantallaDetalleMezcla(
                         }
                         Text(stringResource(etiqueta))
                     }
+                    OutlinedButton(onClick = alAbrirLaboratorio, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.laboratorio_abrir))
+                    }
                 }
             }
         }
@@ -132,7 +137,8 @@ private fun VistaPreviaDetalle() {
             mezcla = mezclasComunidad[1],
             esFavorita = false,
             alVolver = {},
-            alCambiarFavorita = {}
+            alCambiarFavorita = {},
+            alAbrirLaboratorio = {}
         )
     }
 }

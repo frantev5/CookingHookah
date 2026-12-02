@@ -1,0 +1,10 @@
+<resources>
+    <string name="foto_titulo">Foto de tu mezcla</string>
+    <string name="foto_hacer">Hacer foto</string>
+    <string name="foto_cambiar">Cambiar foto</string>
+    <string name="foto_guardada">Foto guardada de esta mezcla</string>
+    <string name="foto_cancelada">Captura cancelada.</string>
+    <string name="foto_sin_camara">No hay una aplicación de cámara disponible.</string>
+    <string name="foto_camara_bloqueada">El dispositivo no permite abrir la cámara.</string>
+    <string name="foto_error_archivo">No se pudo acceder a la foto. Vuelve a intentarlo.</string>
+</resources>

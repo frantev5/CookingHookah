@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -73,8 +75,9 @@ internal fun TarjetaMezcla(
 }
 
 @Composable
-private fun coloresDeSabores() = with(MaterialTheme.colorScheme) {
-    listOf(primary, tertiary, onSurfaceVariant)
+internal fun coloresDeSabores() = with(MaterialTheme.colorScheme) {
+    val azul = if (background.luminance() > 0.5f) Color(0xFF436C9A) else Color(0xFF9AC4EF)
+    listOf(primary, tertiary, onSurfaceVariant, azul)
 }
 
 @Composable

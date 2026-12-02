@@ -67,7 +67,8 @@ fun PantallaRecetario(
     recetasPropias: List<RecetaPropia>,
     alCrearMezcla: () -> Unit,
     alEditarMezcla: (String) -> Unit,
-    alEliminarMezcla: (String) -> Unit
+    alEliminarMezcla: (String) -> Unit,
+    alAbrirLaboratorio: (String) -> Unit
 ) {
     var productoSeleccionado by remember { mutableStateOf<ProductoShisha?>(null) }
     var idParaEliminar by rememberSaveable { mutableStateOf<String?>(null) }
@@ -154,7 +155,8 @@ fun PantallaRecetario(
                         TarjetaRecetaPropia(
                             receta = receta,
                             alEditar = { alEditarMezcla(receta.id) },
-                            alEliminar = { idParaEliminar = receta.id }
+                            alEliminar = { idParaEliminar = receta.id },
+                            alAbrirLaboratorio = { alAbrirLaboratorio(receta.id) }
                         )
                     }
                 }
@@ -205,7 +207,8 @@ fun PantallaRecetario(
 private fun TarjetaRecetaPropia(
     receta: RecetaPropia,
     alEditar: () -> Unit,
-    alEliminar: () -> Unit
+    alEliminar: () -> Unit,
+    alAbrirLaboratorio: () -> Unit
 ) {
     val recursos = LocalContext.current.resources
     val resumen = receta.sabores.joinToString(" · ") { sabor ->
@@ -219,6 +222,7 @@ private fun TarjetaRecetaPropia(
     val perfiles = receta.perfiles.joinToString(" · ") { recursos.getString(it.nombre) }
     val editarNombre = stringResource(R.string.recetario_editar_nombre, receta.nombre)
     val eliminarNombre = stringResource(R.string.recetario_eliminar_nombre, receta.nombre)
+    val laboratorioNombre = stringResource(R.string.laboratorio_abrir_nombre, receta.nombre)
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -247,6 +251,12 @@ private fun TarjetaRecetaPropia(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            OutlinedButton(
+                onClick = alAbrirLaboratorio,
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = laboratorioNombre }
+            ) {
+                Text(stringResource(R.string.laboratorio_abrir))
+            }
             Row(modifier = Modifier.fillMaxWidth()) {
                 TextButton(
                     onClick = alEditar,
@@ -277,7 +287,8 @@ private fun VistaPreviaRecetarioVacio() {
             recetasPropias = emptyList(),
             alCrearMezcla = {},
             alEditarMezcla = {},
-            alEliminarMezcla = {}
+            alEliminarMezcla = {},
+            alAbrirLaboratorio = {}
         )
     }
 }
@@ -300,7 +311,8 @@ private fun VistaPreviaRecetarioAncho() {
             ),
             alCrearMezcla = {},
             alEditarMezcla = {},
-            alEliminarMezcla = {}
+            alEliminarMezcla = {},
+            alAbrirLaboratorio = {}
         )
     }
 }

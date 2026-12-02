@@ -1,5 +1,6 @@
 package com.example.practicafinalandroid.ui.login
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,6 +37,7 @@ import com.example.practicafinalandroid.datos.ModoTema
 import com.example.practicafinalandroid.datos.RepositorioFavoritos
 import com.example.practicafinalandroid.datos.mezclasComunidad
 import com.example.practicafinalandroid.ui.inicio.PantallaInicio
+import com.example.practicafinalandroid.ui.laboratorio.rutaLaboratorio
 import com.example.practicafinalandroid.ui.mezclas.PantallaDetalleMezcla
 import com.example.practicafinalandroid.ui.perfil.PantallaPerfil
 import com.example.practicafinalandroid.ui.recetario.RUTA_RECETARIO
@@ -133,7 +135,7 @@ private fun FlujoConSesion(
         }
     ) { relleno ->
         val abrirDetalle: (String) -> Unit = { idMezcla ->
-            navegacion.navigate("$RUTA_DETALLE/$idMezcla") { launchSingleTop = true }
+            navegacion.navigate("$RUTA_DETALLE/${Uri.encode(idMezcla)}") { launchSingleTop = true }
         }
         NavHost(
             navController = navegacion,
@@ -176,6 +178,13 @@ private fun FlujoConSesion(
                     alVolver = { navegacion.popBackStack() },
                     alCambiarFavorita = {
                         if (mezcla != null) favoritos.guardar(idUsuario, mezcla.id, !esFavorita)
+                    },
+                    alAbrirLaboratorio = {
+                        if (mezcla != null) {
+                            navegacion.navigate(rutaLaboratorio(esPropia = false, idMezcla = mezcla.id)) {
+                                launchSingleTop = true
+                            }
+                        }
                     }
                 )
             }

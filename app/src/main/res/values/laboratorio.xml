@@ -1,0 +1,11 @@
+<resources>
+    <string name="laboratorio_titulo">Laboratorio</string>
+    <string name="laboratorio_abrir">Abrir en Laboratorio</string>
+    <string name="laboratorio_volver">Volver</string>
+    <string name="laboratorio_proporciones">Proporciones</string>
+    <string name="laboratorio_ingredientes">Ingredientes</string>
+    <string name="laboratorio_total">Total</string>
+    <string name="laboratorio_reparto_sabor">%1$s %2$s: %3$d %%</string>
+    <string name="laboratorio_grafico_descripcion">Distribución de %1$s. %2$s.</string>
+    <string name="laboratorio_sin_datos" formatted="false">No se pueden mostrar las proporciones. La mezcla debe sumar el 100 %.</string>
+</resources>

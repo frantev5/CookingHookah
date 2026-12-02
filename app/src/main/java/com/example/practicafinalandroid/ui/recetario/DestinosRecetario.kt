@@ -36,6 +36,8 @@ import com.example.practicafinalandroid.datos.MezclaComunidad
 import com.example.practicafinalandroid.datos.RecetaPropia
 import com.example.practicafinalandroid.datos.RepositorioRecetasPropias
 import com.example.practicafinalandroid.ui.editor.PantallaEditorMezcla
+import com.example.practicafinalandroid.ui.laboratorio.destinoLaboratorio
+import com.example.practicafinalandroid.ui.laboratorio.rutaLaboratorio
 import java.util.UUID
 
 internal const val RUTA_RECETARIO = "recetario"
@@ -66,7 +68,12 @@ internal fun NavGraphBuilder.destinosRecetario(
                     modelo.prepararEditor()
                     navegacion.navigate("$RUTA_EDITOR?$ARG_RECETA=${Uri.encode(id)}") { launchSingleTop = true }
                 },
-                alEliminarMezcla = modelo::eliminar
+                alEliminarMezcla = modelo::eliminar,
+                alAbrirLaboratorio = { id ->
+                    navegacion.navigate(rutaLaboratorio(esPropia = true, idMezcla = id)) {
+                        launchSingleTop = true
+                    }
+                }
             )
         }
         if (estado.errorAlEliminar) {
@@ -119,10 +126,12 @@ internal fun NavGraphBuilder.destinosRecetario(
             }
         }
     }
+
+    destinoLaboratorio(navegacion, idUsuario)
 }
 
 @Composable
-private fun modeloRecetario(entrada: NavBackStackEntry, idUsuario: String): RecetarioViewModel {
+internal fun modeloRecetario(entrada: NavBackStackEntry, idUsuario: String): RecetarioViewModel {
     val contexto = LocalContext.current.applicationContext
     val fabrica = remember(contexto, idUsuario) {
         viewModelFactory {
@@ -133,7 +142,7 @@ private fun modeloRecetario(entrada: NavBackStackEntry, idUsuario: String): Rece
 }
 
 @Composable
-private fun ContenidoRecetario(
+internal fun ContenidoRecetario(
     estado: EstadoRecetario,
     alReintentar: () -> Unit,
     alVolver: () -> Unit,
@@ -149,7 +158,7 @@ private fun ContenidoRecetario(
 }
 
 @Composable
-private fun MensajeRecetario(mensaje: String, alVolver: () -> Unit, alReintentar: (() -> Unit)? = null) {
+internal fun MensajeRecetario(mensaje: String, alVolver: () -> Unit, alReintentar: (() -> Unit)? = null) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(mensaje)
